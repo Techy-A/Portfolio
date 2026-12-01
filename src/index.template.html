@@ -274,6 +274,18 @@ kbd { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
 .proj h3 .ext { display: block; font: 12px var(--mono); color: var(--ink-3); letter-spacing: 0; margin-top: 6px; }
 .proj .demo { margin: 12px 0 0; font: 13px var(--mono); }
 .proj .demo a { color: var(--accent); text-underline-offset: 3px; }
+/* a framed screenshot of the live app; the frame stays dark in both themes because the app is dark */
+.shot { display: block; max-width: 520px; margin: 24px 0 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+  background: #0E0F13; text-decoration: none; transition: transform .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease); }
+.shot:hover, .shot:focus-visible { transform: translateY(-3px); border-color: color-mix(in oklch, var(--accent) 60%, var(--rule));
+  box-shadow: 0 22px 44px -26px var(--glow); }
+.shot-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid rgba(236, 233, 227, .08);
+  font: 11px var(--mono); color: #8E8A82; }
+.shot-bar i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(236, 233, 227, .28); }
+.shot-bar .url { margin-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shot-bar .live { margin-left: auto; color: #9DC4AF; display: inline-flex; align-items: center; gap: 6px; }
+.shot-bar .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9DC4AF; }
+.shot img { display: block; width: 100%; height: auto; }
 .case { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 10px 18px; margin: 18px 0 0; max-width: 70ch; }
 .case dt { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding-top: 5px; }
 .case dd { margin: 0; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
@@ -477,9 +489,14 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
               <p class="demo"><a href="https://collegebot-thapar.streamlit.app/">Try the live demo &rarr;</a></p>
               <dl class="case">
                 <dt>Problem</dt><dd>Answer questions about admissions, fees, hostels and placements only from source documents, cite the document and page, and decline when the answer is not there.</dd>
-                <dt>Result</dt><dd>Hybrid dense and BM25 retrieval raised facts reaching the context from <strong>77.1% to 88.6%</strong>, matching a cross-encoder reranker with no added latency. 2,185 chunks from 24 documents, 85 offline tests.</dd>
+                <dt>Result</dt><dd>Hybrid dense and BM25 retrieval raised facts reaching the context from <strong>77.1% to 88.6%</strong>, matching a cross-encoder reranker with no added latency. 2,210 chunks from 27 documents, 161 offline tests.</dd>
                 <dt>Limit</dt><dd>Refusal accuracy is 0.87 to 0.97 against a 0.95 target. Older documents sometimes outrank current ones, so per-document authority weighting is the next measured change.</dd>
               </dl>
+              <a class="shot" href="https://collegebot-thapar.streamlit.app/" aria-label="Open the CollegeBot live demo">
+                <span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="url">collegebot-thapar.streamlit.app</span><span class="live">live</span></span>
+                <img src="media/collegebot-demo.webp" width="1520" height="1550" loading="lazy" decoding="async"
+                  alt="CollegeBot answering: what was the average placement package at Thapar in 2025? Rs 11.38 LPA overall, Rs 16.50 LPA for CSE, with five cited source documents and page numbers under the answer.">
+              </a>
             </div>
             <div class="pipe fit" tabindex="0" role="img" aria-label="Pipeline: the question and the previous question go to FAISS dense search and BM25 keyword search, top 30 each. Reciprocal rank fusion keeps the best 8 passages, and Qwen3.8-27B on Groq writes an answer citing source and page, or refuses."><pre aria-hidden="true">question + previous question
    |
