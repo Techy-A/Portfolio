@@ -377,13 +377,14 @@ class Prune(Scene):
 
 
 class Judge(Scene):
-    """CollegeBot evaluation: the 8B writer is graded by a separate 70B judge, and the harness runs at temperature 0.0.
-    Refusal accuracy per round is the README table; rounds 3 and 5 ran the same setup (0.974 vs 0.872)."""
+    """CollegeBot evaluation: the writer is graded by a separate, stronger judge, and the harness runs at temperature 0.0.
+    Refusal accuracy per round is the README table; rounds 3 and 5 ran the same setup (0.974 vs 0.872), and round 6
+    re-ran it on qwen3.8-27b after Groq retired llama-3.1-8b-instant (scores held)."""
 
     def construct(self):
         from manim import Arrow, SurroundingRectangle
-        writer = label("writer  llama-3.1-8b-instant", 19, INK)
-        judge = label("judge  llama-3.3-70b-versatile", 19, SAGE, "BOLD")
+        writer = label("writer  qwen/qwen3.8-27b", 19, INK)
+        judge = label("judge  openai/gpt-oss-120b", 19, SAGE, "BOLD")
         temp = label("temperature 0.0", 19, SAGE)
         writer.move_to([L + .15, 4.85, 0] if PHONE else [-6.75, 1.9, 0], aligned_edge=LEFT)
         judge.move_to([L + .15, 3.45, 0] if PHONE else [-6.75, .1, 0], aligned_edge=LEFT)
@@ -398,21 +399,21 @@ class Judge(Scene):
         self.play(FadeIn(own), run_time=.5)
         self.wait(.6)
 
-        acc = [.923, .974, .974, .872, .872]
-        ax = Axes(x_range=[.5, 5.5, 1], y_range=[.85, 1.0, .05], x_length=5.6, y_length=3.4 if PHONE else 4.2, tips=False,
+        acc = [.923, .974, .974, .872, .872, .872]
+        ax = Axes(x_range=[.5, 6.5, 1], y_range=[.85, 1.0, .05], x_length=5.6, y_length=3.4 if PHONE else 4.2, tips=False,
                   axis_config={"color": INK3, "stroke_width": 2}).move_to([.5, -1.0, 0] if PHONE else [3.7, -.25, 0])
         yt = VGroup(*[label(f"{v:.2f}", 17).next_to(ax.c2p(.5, v), LEFT, buff=.15) for v in (.85, .90, .95, 1.0)])
-        xt = VGroup(*[label(f"{r}", 16).next_to(ax.c2p(r, .85), DOWN, buff=.15) for r in range(1, 6)],
+        xt = VGroup(*[label(f"{r}", 16).next_to(ax.c2p(r, .85), DOWN, buff=.15) for r in range(1, 7)],
                     label("evaluation round", 16).next_to(ax, DOWN, buff=.5))
         head = label("refusal accuracy per round", 19, INK).next_to(ax, UP, buff=.35).align_to(ax, LEFT)
-        target = DashedLine(ax.c2p(.5, .95), ax.c2p(5.5, .95), color=INK3, dash_length=.1)
-        tl = label("target 0.95", 16).next_to(ax.c2p(5.5, .95), UP, buff=.08).align_to(ax.c2p(5.5, .95), RIGHT)
+        target = DashedLine(ax.c2p(.5, .95), ax.c2p(6.5, .95), color=INK3, dash_length=.1)
+        tl = label("target 0.95", 16).next_to(ax.c2p(6.5, .95), UP, buff=.08).align_to(ax.c2p(6.5, .95), RIGHT)
         if PHONE:
             tl.next_to(ax.c2p(.5, .95), UP, buff=.08).align_to(ax.c2p(.6, .95), LEFT)
         self.play(Create(ax), FadeIn(yt), FadeIn(xt), FadeIn(head), Create(target), FadeIn(tl), run_time=1.1)
         dots = VGroup()
         for r, v in enumerate(acc, 1):
-            d = Dot(ax.c2p(r, v), radius=.09, color=GOLD if r in (3, 5) else INK)
+            d = Dot(ax.c2p(r, v), radius=.09, color=GOLD if r in (3, 5) else SAGE if r == 6 else INK)
             dots.add(d)
             self.play(FadeIn(d, scale=.5), FadeIn(label(f"{v:.3f}", 16, INK).next_to(d, UP, buff=.1)), run_time=.4)
         gap = Line(ax.c2p(4.6, .974), ax.c2p(4.6, .872), color=GOLD, stroke_width=4)
@@ -427,6 +428,8 @@ class Judge(Scene):
         self.play(FadeIn(noise), run_time=.6)
         fix = label("so the harness now runs at 0.0", 18, SAGE, "BOLD").next_to(noise, DOWN, buff=.3 if not PHONE else .15).align_to(own, LEFT)
         self.play(Create(strike), FadeIn(fix), run_time=.8)
+        swap = label("round 6: new model, same scores", 18, SAGE).next_to(fix, DOWN, buff=.15).align_to(own, LEFT)
+        self.play(FadeIn(swap), run_time=.6)
         self.wait(3)
 
 
@@ -478,7 +481,7 @@ class Chain(Scene):
         self.play(Create(wait), t.animate.set_value(13.5), run_time=4.2, rate_func=linear)
         done = label("whole answer at once", 16, ROSE).move_to([X(13.5), y1 - .55, 0], aligned_edge=RIGHT)
         self.play(FadeIn(answer1), FadeIn(done), run_time=.5)
-        note = label("Groq free tier: 6,000 tokens per minute," + ("\n" if PHONE else " ") + "shared by every visitor", 16, INK3)
+        note = label("Groq free tier: 8,000 tokens per minute," + ("\n" if PHONE else " ") + "shared by every visitor", 16, INK3)
         note.move_to([L, -3.75 if PHONE else -3.05, 0], aligned_edge=LEFT)
         self.play(FadeIn(note), run_time=.5)
         self.wait(3)

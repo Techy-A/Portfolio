@@ -272,6 +272,8 @@ kbd { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
 .proj h3 a { color: var(--ink); text-decoration: none; }
 .proj h3 a:hover { color: var(--accent); }
 .proj h3 .ext { display: block; font: 12px var(--mono); color: var(--ink-3); letter-spacing: 0; margin-top: 6px; }
+.proj .demo { margin: 12px 0 0; font: 13px var(--mono); }
+.proj .demo a { color: var(--accent); text-underline-offset: 3px; }
 .case { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 10px 18px; margin: 18px 0 0; max-width: 70ch; }
 .case dt { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding-top: 5px; }
 .case dd { margin: 0; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
@@ -472,20 +474,21 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
           <li class="proj">
             <div>
               <h3><a href="https://github.com/Techy-A/collegebot-rag">CollegeBot<span class="ext">collegebot-rag</span></a></h3>
+              <p class="demo"><a href="https://collegebot-thapar.streamlit.app/">Try the live demo &rarr;</a></p>
               <dl class="case">
                 <dt>Problem</dt><dd>Answer questions about admissions, fees, hostels and placements only from source documents, cite the document and page, and decline when the answer is not there.</dd>
-                <dt>Result</dt><dd>Hybrid dense and BM25 retrieval raised facts reaching the context from <strong>77.1% to 88.6%</strong>, matching a cross-encoder reranker with no added latency. 2,185 chunks from 24 documents, 64 offline tests.</dd>
+                <dt>Result</dt><dd>Hybrid dense and BM25 retrieval raised facts reaching the context from <strong>77.1% to 88.6%</strong>, matching a cross-encoder reranker with no added latency. 2,185 chunks from 24 documents, 85 offline tests.</dd>
                 <dt>Limit</dt><dd>Refusal accuracy is 0.87 to 0.97 against a 0.95 target. Older documents sometimes outrank current ones, so per-document authority weighting is the next measured change.</dd>
               </dl>
             </div>
-            <div class="pipe fit" tabindex="0" role="img" aria-label="Pipeline: the question and the previous question go to FAISS dense search and BM25 keyword search, top 30 each. Reciprocal rank fusion keeps the best 8 passages, and Llama 3.1 8B on Groq writes an answer citing source and page, or refuses."><pre aria-hidden="true">question + previous question
+            <div class="pipe fit" tabindex="0" role="img" aria-label="Pipeline: the question and the previous question go to FAISS dense search and BM25 keyword search, top 30 each. Reciprocal rank fusion keeps the best 8 passages, and Qwen3.8-27B on Groq writes an answer citing source and page, or refuses."><pre aria-hidden="true">question + previous question
    |
    +--&gt; <b>FAISS</b> (dense)  top 30 ---+
    |                             +--&gt; <b>rank fusion</b> (RRF)
    +--&gt; <b>BM25</b> (sparse)  top 30 ---+     top 8 passages
                                              |
                                              v
-                                   <b>Llama 3.1 8B</b> on Groq
+                                    <b>Qwen3.8-27B</b> on Groq
                                              |
                                              v
                                  cited answer  or  refusal</pre></div>
@@ -710,11 +713,11 @@ middle layer: mean of audio tokens + last position
                   <source src="media/judge.mp4" type="video/mp4">
                 </video>
               </div>
-              <figcaption><b>Fig. 5</b>  Refusal accuracy over five evaluation rounds, from the CollegeBot README. Rounds 3 and 5 ran the same setup and scored 0.974 and 0.872, so run-to-run noise at temperature 0.05 is about 0.10, larger than some of the changes being measured. Animated with Manim.</figcaption>
+              <figcaption><b>Fig. 5</b>  Refusal accuracy over six evaluation rounds, from the CollegeBot README. Rounds 3 and 5 ran the same setup and scored 0.974 and 0.872, so run-to-run noise at temperature 0.05 is about 0.10, larger than some of the changes being measured. Round 6 re-ran the gold set after Groq retired Llama 3.1 8B, and the scores held. Animated with Manim.</figcaption>
             </figure>
             <ul class="opts" aria-label="Options compared">
-              <li>The same 8B model that wrote the answer</li>
-              <li class="pick">A stronger 70B judge, at temperature 0.0</li>
+              <li>The same model that wrote the answer</li>
+              <li class="pick">A stronger, separate judge (gpt-oss-120b), at temperature 0.0</li>
             </ul>
             <p class="why"><b>Chose the separate judge.</b> A model grading its own output invites self-preference bias. Temperature is pinned at 0.0 because run-to-run spread was larger than some of the improvements being measured.</p>
           </li>
@@ -1113,6 +1116,7 @@ middle layer: mean of audio tokens + last position
     ["Skills and education", "section", go("skills")],
     ["Contact", "section", go("contact")],
     ["Open resume (PDF)", "link", openLink("AryanAwasthi.pdf")],
+    ["Try the CollegeBot live demo", "link", openLink("https://collegebot-thapar.streamlit.app/")],
     ["Copy email address", "action", copyEmail],
     ["Open GitHub", "link", openLink("https://github.com/Techy-A")],
     ["Open Kaggle", "link", openLink("https://www.kaggle.com/aryanawasthiteykik")],
