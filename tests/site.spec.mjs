@@ -53,3 +53,18 @@ test("theme toggle is remembered", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", flipped);
 });
+
+test("projects and decisions switch with their tab buttons", async ({ page }) => {
+  await page.goto("/");
+  const tabs = page.locator("#projects [role=tab]");
+  await expect(tabs).toHaveCount(5);
+  const panels = page.locator("#projects [role=tabpanel]");
+  await expect(panels.nth(0)).toBeVisible();
+  await tabs.nth(1).click();
+  await expect(panels.nth(1)).toBeVisible();
+  await expect(panels.nth(0)).toBeHidden();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(panels.nth(2)).toBeVisible();
+  await expect(page.locator("#method [role=tab]")).toHaveCount(6);
+});

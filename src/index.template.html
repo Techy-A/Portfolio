@@ -136,7 +136,7 @@ kbd { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
 .nav-cta { font-size: 14px; font-weight: 500; color: var(--on-accent) !important; background: var(--accent); padding: 7px 14px; border-radius: 999px; text-decoration: none; transition: transform .18s var(--ease), box-shadow .18s var(--ease); }
 .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -10px var(--glow); }
 @media (max-width: 760px) {
-  .bar nav { gap: 10px; } .bar nav .opt, .kbtn, .bar nav a[href="#experience"], #theme-label { display: none; }
+  .bar nav { gap: 10px; } .kbtn, #theme-label { display: none; }
   .theme { padding: 0 11px; justify-content: center; }
   .bar nav a, .theme { min-height: 40px; display: inline-flex; align-items: center; }
 }
@@ -273,19 +273,85 @@ kbd { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
 .proj h3 a:hover { color: var(--accent); }
 .proj h3 .ext { display: block; font: 12px var(--mono); color: var(--ink-3); letter-spacing: 0; margin-top: 6px; }
 .proj .demo { margin: 12px 0 0; font: 13px var(--mono); }
+/* status line, fixed to the bottom once the hero is passed */
+.tmux { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 18px; height: 34px; padding: 0 16px;
+  padding-bottom: env(safe-area-inset-bottom, 0px); font: 11px var(--mono); color: var(--ink-3); background: color-mix(in oklch, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px); border-top: 1px solid var(--rule); transform: translateY(100%); transition: transform .35s var(--ease); }
+.tmux.on { transform: none; }
+.tmux .who { color: var(--accent); white-space: nowrap; }
+.tmux .secs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.tmux .secs a { color: var(--ink-3); text-decoration: none; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+.tmux .secs a::before { content: "\25B8  "; opacity: 0; }
+.tmux .secs a:hover { color: var(--ink); }
+.tmux .secs a.cur { color: var(--on-accent); background: var(--accent); }
+.tmux .secs a.cur::before { opacity: 1; }
+.tmux .prog { margin-left: auto; white-space: nowrap; letter-spacing: -.05em; color: var(--accent); }
+.tmux .prog b { font-weight: 400; color: var(--ink-3); letter-spacing: 0; }
+body { padding-bottom: 34px; }
+@media (max-width: 640px) { .tmux .who, .tmux #pbar { display: none; } .tmux { gap: 10px; padding: 0 8px; } }
+/* key numbers get a gold highlighter mark as they scroll in, as on sergzorin.com */
+.case dd strong { color: var(--on-accent); padding: 0 .2em; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 100% 100%; }
+@supports (animation-timeline: view()) {
+  .case dd strong { animation: mark linear both; animation-timeline: view(); animation-range: entry 40% cover 40%; }
+  @keyframes mark { from { background-size: 0% 100%; color: var(--ink); } }
+}
+/* grouped content: one project or decision at a time, picked from a row of pill buttons (see SPEC.md) */
+.tabbar { display: flex; gap: 8px; margin: 0 0 6px; padding: 2px 0 10px; overflow-x: auto; scrollbar-width: none; }
+.tabbar button { flex: none; display: inline-flex; align-items: center; gap: 8px; font: 12px var(--mono); letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 8px 14px;
+  cursor: pointer; transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease); }
+.tabbar button i { font-style: normal; color: var(--ink-3); }
+.tabbar button:hover { color: var(--ink); border-color: color-mix(in oklch, var(--accent) 60%, var(--rule)); }
+.tabbar button[aria-selected="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.tabbar button[aria-selected="true"] i { color: inherit; }
+.tabbar button[aria-selected="true"]::before { content: "\25B8"; }
+/* wide sections: projects and decisions read as text beside a full-size animation that stays in view */
+.proj::before { content: none; }
+.proj > div:first-child { padding-left: 0; }
+.proj .pipe, .proj .motion { margin-left: 0; }
+@media (min-width: 960px) {
+  #projects, #method { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #projects .rail, #method .rail { position: static; }
+  .proj, .dec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 56px; align-items: start; }
+  .proj > .motion { grid-column: 2; grid-row: 1; position: sticky; top: 84px; margin: 6px 0 0; }
+  .dec > :not(figure) { grid-column: 1; }
+  .dec > figure { grid-column: 2; grid-row: 1 / span 4; position: sticky; top: 84px; margin: 0; }
+}
+.case dd strong { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* hero copy arrives in order once the hands start to denoise */
+.hero-copy > * { animation: arrive .9s var(--ease) both; animation-delay: calc(250ms + var(--d, 0) * 110ms); }
+.hero-copy > :nth-child(2) { --d: 1; } .hero-copy > :nth-child(3) { --d: 2; } .hero-copy > :nth-child(4) { --d: 3; }
+.hero-copy > :nth-child(5) { --d: 4; } .hero-copy > :nth-child(6) { --d: 5; } .hero-copy > :nth-child(n+7) { --d: 6; }
+@keyframes arrive { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+/* tabs: a gold pill slides to the chosen button; the new panel slides in from that side */
+.tabbar { position: relative; }
+.tabbar .ink { position: absolute; left: 0; top: 2px; height: calc(100% - 12px); border-radius: 999px; background: var(--accent);
+  transition: transform .45s var(--ease), width .45s var(--ease); pointer-events: none; }
+.tabbar button { position: relative; z-index: 1; }
+.tabbar button[aria-selected="true"] { background: transparent; }
+[data-tabs] > [hidden] { display: none; }   /* the grid layout would otherwise outrank the hidden attribute */
+[data-tabs] > [role="tabpanel"]:not([hidden]) { animation: swap .5s var(--ease) both; }
+@keyframes swap { from { opacity: 0; transform: translateX(var(--dx, 0)); } }
+@supports (animation-timeline: view()) {
+  /* headlines rise word by word out of their own line as they scroll in */
+  .sec h2 { view-timeline-name: --h2; }
+  .sec h2 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+  .sec h2 .w > span { display: inline-block; animation: wordup linear both; animation-timeline: --h2;
+    animation-range: entry calc(var(--i) * 4%) entry calc(45% + var(--i) * 4%); }
+  @keyframes wordup { from { transform: translateY(110%); } }
+  .proj, .dec, .readouts, .ledger > li { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+}
 .proj .demo a { color: var(--accent); text-underline-offset: 3px; }
-/* a framed screenshot of the live app; the frame stays dark in both themes because the app is dark */
-.shot { display: block; max-width: 520px; margin: 24px 0 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
-  background: #0E0F13; text-decoration: none; transition: transform .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease); }
-.shot:hover, .shot:focus-visible { transform: translateY(-3px); border-color: color-mix(in oklch, var(--accent) 60%, var(--rule));
+/* the live demo as a link preview, the way LinkedIn shows a shared link: image, then title and address */
+.linkcard { display: block; max-width: 460px; margin: 24px 0 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+  background: var(--surface); text-decoration: none; transition: transform .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease); }
+.linkcard:hover, .linkcard:focus-visible { transform: translateY(-3px); border-color: color-mix(in oklch, var(--accent) 60%, var(--rule));
   box-shadow: 0 22px 44px -26px var(--glow); }
-.shot-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid rgba(236, 233, 227, .08);
-  font: 11px var(--mono); color: #8E8A82; }
-.shot-bar i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(236, 233, 227, .28); }
-.shot-bar .url { margin-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.shot-bar .live { margin-left: auto; color: #9DC4AF; display: inline-flex; align-items: center; gap: 6px; }
-.shot-bar .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9DC4AF; }
-.shot img { display: block; width: 100%; height: auto; }
+.linkcard img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--rule); }
+.lc-text { display: block; padding: 12px 14px 13px; }
+.lc-title { display: block; color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.35; }
+.lc-url { display: block; margin-top: 4px; font: 12px var(--mono); color: var(--ink-3); }
 .case { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 10px 18px; margin: 18px 0 0; max-width: 70ch; }
 .case dt { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding-top: 5px; }
 .case dd { margin: 0; color: var(--ink-2); font-size: 16px; line-height: 1.6; }
@@ -387,11 +453,6 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
   <header class="bar">
     <a class="brand" href="#top">aryan.awasthi</a>
     <nav aria-label="Sections">
-      <a class="opt" href="#about">About</a>
-      <a href="#experience">Experience</a>
-      <a class="opt" href="#projects">Projects</a>
-      <a class="opt" href="#method">Method</a>
-      <a class="opt" href="#contact">Contact</a>
       <button class="kbtn" type="button" id="cmd-open" aria-haspopup="dialog">Jump to <kbd>Ctrl K</kbd></button>
       <button class="theme" type="button" id="theme-btn" aria-label="Switch to light theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg><span id="theme-label">Light</span></button>
       <a class="nav-cta" href="AryanAwasthi.pdf">Resume (PDF)</a>
@@ -482,8 +543,8 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
       <header class="rail"><p class="k">Projects</p><p class="v">Five, from 2025 to 2026</p></header>
       <div>
         <h2 id="proj-h">Five projects, each drawn as its pipeline</h2>
-        <ol class="projects">
-          <li class="proj">
+        <ol class="projects" data-tabs="Projects">
+          <li class="proj" data-tab="CollegeBot">
             <div>
               <h3><a href="https://github.com/Techy-A/collegebot-rag">CollegeBot<span class="ext">collegebot-rag</span></a></h3>
               <p class="demo"><a href="https://collegebot-thapar.streamlit.app/">Try the live demo &rarr;</a></p>
@@ -492,12 +553,11 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
                 <dt>Result</dt><dd>Hybrid dense and BM25 retrieval raised facts reaching the context from <strong>77.1% to 88.6%</strong>, matching a cross-encoder reranker with no added latency. 2,210 chunks from 27 documents, 161 offline tests.</dd>
                 <dt>Limit</dt><dd>Refusal accuracy is 0.87 to 0.97 against a 0.95 target. Older documents sometimes outrank current ones, so per-document authority weighting is the next measured change.</dd>
               </dl>
-              <a class="shot" href="https://collegebot-thapar.streamlit.app/" aria-label="Open the CollegeBot live demo">
-                <span class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="url">collegebot-thapar.streamlit.app</span><span class="live">live</span></span>
-                <img src="media/collegebot-demo.webp" width="1520" height="1550" loading="lazy" decoding="async"
-                  alt="CollegeBot answering: what was the average placement package at Thapar in 2025? Rs 11.38 LPA overall, Rs 16.50 LPA for CSE, with five cited source documents and page numbers under the answer.">
+              <a class="linkcard" href="https://collegebot-thapar.streamlit.app/">
+                <img src="media/collegebot-card.webp" width="1200" height="628" loading="lazy" decoding="async"
+                  alt="CollegeBot live demo: ask about Thapar Institute; every answer cites its source, or says it does not know. Beside it, the app answering a placement question with five cited documents.">
+                <span class="lc-text"><span class="lc-title">CollegeBot: ask about Thapar Institute, get answers with sources</span><span class="lc-url">collegebot-thapar.streamlit.app</span></span>
               </a>
-            </div>
             <div class="pipe fit" tabindex="0" role="img" aria-label="Pipeline: the question and the previous question go to FAISS dense search and BM25 keyword search, top 30 each. Reciprocal rank fusion keeps the best 8 passages, and Qwen3.8-27B on Groq writes an answer citing source and page, or refuses."><pre aria-hidden="true">question + previous question
    |
    +--&gt; <b>FAISS</b> (dense)  top 30 ---+
@@ -509,7 +569,8 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
                                              |
                                              v
                                  cited answer  or  refusal</pre></div>
-            <figure class="motion">
+            </div>
+                        <figure class="motion">
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/rrf.webp" aria-hidden="true">
                   <source src="media/rrf.mp4" type="video/mp4">
@@ -518,7 +579,7 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
               <figcaption><b>In motion</b>  Reciprocal rank fusion as written in rag.py, k = 60. A passage both retrievers find outranks one that only either finds. Passage names are illustrative.</figcaption>
             </figure>
           </li>
-          <li class="proj">
+          <li class="proj" data-tab="Grammar scoring">
             <div>
               <h3><a href="https://github.com/Techy-A/shl-grammar-scoring">Spoken grammar scoring<span class="ext">shl-grammar-scoring</span></a></h3>
               <dl class="case">
@@ -526,7 +587,6 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
                 <dt>Result</dt><dd>Each clip is read three ways: verbatim transcripts into DeBERTa-v3-large, speech encoder embeddings, and an audio language model with an attention-pooling head, combined in a non-negative blend. Out-of-fold Pearson r of <strong>0.915</strong> and RMSE 0.500 on speaker-grouped folds.</dd>
                 <dt>Limit</dt><dd>Test clips run shorter than training clips, so every model had to be retrained on test-length crops to stay calibrated.</dd>
               </dl>
-            </div>
             <div class="pipe fit" tabindex="0" role="img" aria-label="Pipeline: each clip goes three ways. Whisper with a verbatim prompt feeds DeBERTa-v3-large, frozen and fine-tuned. WavLM, WavLM-large and Whisper encoder embeddings feed ridge and SVR. Voxtral-Mini-3B states feed a ridge and an attention-pooling head. A non-negative blend combines them, a WavLM gate sets noise recordings to 0, then a measured test bias is removed and full-length clips are stretched, giving a score from 0 to 5."><pre aria-hidden="true">audio clip
    |
    +--&gt; <b>Whisper</b>, verbatim --&gt; <b>DeBERTa-v3-large</b> ---------+
@@ -540,7 +600,8 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
                                                         |
                                                         v
                                                    0 to 5</pre></div>
-            <figure class="motion">
+            </div>
+                        <figure class="motion">
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/listen.webp" aria-hidden="true">
                   <source src="media/listen.mp4" type="video/mp4">
@@ -549,7 +610,7 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
               <figcaption><b>In motion</b>  The attention-pooling head in the main model. Every epoch it sees a fresh test-length prefix of each clip and learns which frames carry the grammar evidence. Frames and weights are illustrative.</figcaption>
             </figure>
           </li>
-          <li class="proj">
+          <li class="proj" data-tab="Image arena">
             <div>
               <h3><a href="https://github.com/Techy-A/IMAGE-LLP-VISION">Text-to-image evaluation arena<span class="ext">IMAGE-LLP-VISION</span></a></h3>
               <dl class="case">
@@ -557,7 +618,6 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
                 <dt>Result</dt><dd>Round-robin within prompt groups cuts 50 images from 1,225 matches to 225. Five scorers judge each match and Elo and Bradley-Terry MLE rank the results. Runs locally on Apple Silicon or CUDA, at zero API cost.</dd>
                 <dt>Limit</dt><dd>Ratings are comparable within a prompt group, not across groups.</dd>
               </dl>
-            </div>
             <div class="pipe fit" tabindex="0" role="img" aria-label="Pipeline: images from one prompt are paired round-robin, five scorers judge each pair (PickScore, HPSv2, ImageReward, VQAScore and a VLM judge), and Elo with Bradley-Terry maximum likelihood turns the results into a ranking."><pre aria-hidden="true">prompt group --&gt; images A B C D
                       |
              round-robin pairs  (A,B) (A,C) ...
@@ -567,7 +627,8 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
    +------------------+-------------------+
                       |
            <b>Elo</b> + <b>Bradley-Terry MLE</b> --&gt; ranking</pre></div>
-            <figure class="motion">
+            </div>
+                        <figure class="motion">
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/arena.webp" aria-hidden="true">
                   <source src="media/arena.mp4" type="video/mp4">
@@ -576,7 +637,7 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
               <figcaption><b>In motion</b>  Round-robin inside prompt groups cuts 1,225 matches to 225. Inside a group, Elo with K = 32 from 1500 updates after every match; the outcomes shown are illustrative.</figcaption>
             </figure>
           </li>
-          <li class="proj">
+          <li class="proj" data-tab="Audio LLM">
             <div>
               <h3><a href="https://github.com/Techy-A/LORA_for_GPU">Audio LLM grammar scorer<span class="ext">LORA_for_GPU</span></a></h3>
               <dl class="case">
@@ -584,7 +645,6 @@ dialog.cmd::backdrop { background: rgba(0, 0, 0, .55); }
                 <dt>Result</dt><dd>4-bit NF4 weights with LoRA adapters fit an <strong>8&nbsp;GB GPU</strong>. Speaker-grouped 5-fold cross-validation keeps the out-of-fold predictions honest.</dd>
                 <dt>Limit</dt><dd>A full run takes about 3 to 5 hours, and the model trains on 30-second crops, so longer test clips are scored in windows.</dd>
               </dl>
-            </div>
             <div class="pipe fit" tabindex="0" role="img" aria-label="Pipeline: a 30-second audio crop followed by the grammar rubric goes into Voxtral-Mini-3B loaded in 4-bit NF4 with the audio encoder frozen and LoRA adapters of rank 16 on the attention projections. A head reads the middle layer, the mean over audio tokens plus the last position, and a linear layer gives a score from 0 to 5."><pre aria-hidden="true">30 s audio crop + grammar rubric
    |
    v
@@ -596,7 +656,8 @@ middle layer: mean of audio tokens + last position
    |
    v
 <b>linear head</b> --&gt; grammar score 0 to 5</pre></div>
-            <figure class="motion">
+            </div>
+                        <figure class="motion">
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/lora.webp" aria-hidden="true">
                   <source src="media/lora.mp4" type="video/mp4">
@@ -605,7 +666,7 @@ middle layer: mean of audio tokens + last position
               <figcaption><b>In motion</b>  LoRA adds a trainable rank-16 product B A to a frozen 4-bit weight matrix. For an example 3,072 x 3,072 projection that trains 1.04% of the weights.</figcaption>
             </figure>
           </li>
-          <li class="proj">
+          <li class="proj" data-tab="Self-pruning">
             <div>
               <h3><a href="https://github.com/Techy-A/Self-Pruning-Neural-Network---Tredence-Analytics">Self-pruning neural network<span class="ext">PyTorch</span></a></h3>
               <dl class="case">
@@ -613,7 +674,6 @@ middle layer: mean of audio tokens + last position
                 <dt>Result</dt><dd>Every weight in the classifier head has a sigmoid gate with an L1 penalty, so weights that do not help the loss are switched off. Three lambda values map the sparsity-accuracy trade-off.</dd>
                 <dt>Limit</dt><dd>Only the fully connected head is gated. It holds 89% of the parameters, and the convolutional layers are left unpruned to keep features stable.</dd>
               </dl>
-            </div>
             <div class="pipe fit" tabindex="0" role="img" aria-label="Pipeline: each weight is multiplied by the sigmoid of a learned gate score, the loss adds lambda times the sum of the gates to cross-entropy, so unhelpful weights switch off and a sparse classifier head remains."><pre aria-hidden="true">effective w = w  x  sigmoid(g)      g is learned
                       |
    loss = cross-entropy + lambda x sum(gates)
@@ -621,7 +681,8 @@ middle layer: mean of audio tokens + last position
    [##.#..#.##...#.#..##.#...#..]  surviving weights
                       |
            sparse classifier head</pre></div>
-            <figure class="motion">
+            </div>
+                        <figure class="motion">
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/prune.webp" aria-hidden="true">
                   <source src="media/prune.mp4" type="video/mp4">
@@ -651,10 +712,10 @@ middle layer: mean of audio tokens + last position
           <p>Before I commit to a design, I list the reasonable options, measure them on the same footing and keep the one the evidence supports. These are real decisions from my projects, with the options I compared and the reason the winner won.</p>
         </div>
 
-        <ol class="decisions">
-          <li class="dec">
+        <ol class="decisions" data-tabs="Decisions">
+          <li class="dec" data-tab="Retrieval">
             <p class="dq">Dense, sparse or hybrid retrieval?<span class="src">CollegeBot</span></p>
-            <figure>
+                        <figure>
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/retrieval.webp" aria-hidden="true">
                   <source src="media/retrieval.mp4" type="video/mp4">
@@ -670,9 +731,9 @@ middle layer: mean of audio tokens + last position
             <p class="why"><b>Chose hybrid with reciprocal rank fusion.</b> It ties the best reranker at 88.6% with no added latency, and stacking a reranker on top made it worse. The corpus is full of proper nouns and exact amounts, where lexical matching beats a 384-dimension dense embedding.</p>
           </li>
 
-          <li class="dec">
+          <li class="dec" data-tab="Transcripts">
             <p class="dq">How do you keep a grammar error in the transcript?<span class="src">Spoken grammar scoring</span></p>
-            <figure>
+                        <figure>
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/verbatim.webp" aria-hidden="true">
                   <source src="media/verbatim.mp4" type="video/mp4">
@@ -688,9 +749,9 @@ middle layer: mean of audio tokens + last position
             <p class="why"><b>Kept both picks.</b> The verbatim prompt keeps the speaker's errors in the text, and the audio models judge how it was said, which turned out to be the strongest signal of all.</p>
           </li>
 
-          <li class="dec">
+          <li class="dec" data-tab="Folds">
             <p class="dq">Random folds or speaker-grouped folds?<span class="src">Spoken grammar scoring</span></p>
-            <figure>
+                        <figure>
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/folds.webp" aria-hidden="true">
                   <source src="media/folds.mp4" type="video/mp4">
@@ -705,9 +766,9 @@ middle layer: mean of audio tokens + last position
             <p class="why"><b>Chose speaker-grouped.</b> Clips come in speaker twins, so random folds let a model recognise the voice and report a score it cannot reproduce on new speakers.</p>
           </li>
 
-          <li class="dec">
+          <li class="dec" data-tab="Penalty">
             <p class="dq">L1 or L2 penalty on the pruning gates?<span class="src">Self-pruning network</span></p>
-            <figure>
+                        <figure>
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/gates.webp" aria-hidden="true">
                   <source src="media/gates.mp4" type="video/mp4">
@@ -722,9 +783,9 @@ middle layer: mean of audio tokens + last position
             <p class="why"><b>Chose L1.</b> The L2 gradient shrinks with the gate, so the push weakens exactly as a gate nears zero. Weight decay on the gates creates an equilibrium that stops them crossing the pruning threshold, so it is switched off for them.</p>
           </li>
 
-          <li class="dec">
+          <li class="dec" data-tab="Judge">
             <p class="dq">Who grades the chatbot's answers?<span class="src">CollegeBot</span></p>
-            <figure>
+                        <figure>
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/judge.webp" aria-hidden="true">
                   <source src="media/judge.mp4" type="video/mp4">
@@ -739,9 +800,9 @@ middle layer: mean of audio tokens + last position
             <p class="why"><b>Chose the separate judge.</b> A model grading its own output invites self-preference bias. Temperature is pinned at 0.0 because run-to-run spread was larger than some of the improvements being measured.</p>
           </li>
 
-          <li class="dec">
+          <li class="dec" data-tab="Chain">
             <p class="dq">A ready-made conversation chain, or a plain pipeline?<span class="src">CollegeBot</span></p>
-            <figure>
+                        <figure>
               <div class="plate">
                 <video class="anim" width="1280" height="640" muted loop playsinline preload="none" poster="media/chain.webp" aria-hidden="true">
                   <source src="media/chain.mp4" type="video/mp4">
@@ -815,6 +876,8 @@ middle layer: mean of audio tokens + last position
     <p>Aryan Awasthi, 2026</p>
     <p>Set in Clash Display, Bricolage Grotesque and Space Mono. ASCII hands after Michelangelo's fresco, found on Pinterest, original artist unknown. A plain-text summary for AI assistants is at <a href="llms.txt">llms.txt</a>.</p>
   </footer>
+  <!-- after sergzorin.com: a terminal status line that says where you are and lets you jump anywhere -->
+  <nav class="tmux" aria-label="Jump to a section"><span class="who">[aryan@awasthi]</span><span class="secs"><a href="#about" data-sec="about">about</a><a href="#experience" data-sec="experience">experience</a><a href="#projects" data-sec="projects">projects</a><a href="#method" data-sec="method">method</a><a href="#skills" data-sec="skills">skills</a><a href="#contact" data-sec="contact">contact</a></span><span class="prog" aria-hidden="true"><span id="pbar"></span> <b id="pct">0%</b></span></nav>
 </div>
 
 <dialog class="cmd" id="cmd" aria-label="Jump to">
@@ -1188,6 +1251,77 @@ middle layer: mean of audio tokens + last position
   fitAll();
   var t;
   window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(fitAll, 80); });
+  /* grouped content: [data-tabs] lists become tab panels with a generated button row (SPEC.md) */
+  document.querySelectorAll("[data-tabs]").forEach(function (list, g) {
+    var items = [].slice.call(list.children), bar = document.createElement("div");
+    bar.className = "tabbar"; bar.setAttribute("role", "tablist"); bar.setAttribute("aria-label", list.getAttribute("data-tabs"));
+    var ink = document.createElement("span"), cur = 0;
+    ink.className = "ink"; ink.setAttribute("aria-hidden", "true"); bar.appendChild(ink);
+    var tabs = items.map(function (item, i) {
+      var b = document.createElement("button"), id = "tab-" + g + "-" + i;
+      b.type = "button"; b.id = id; b.setAttribute("role", "tab");
+      b.innerHTML = "<i>" + (i < 9 ? "0" : "") + (i + 1) + "</i>" + item.getAttribute("data-tab");
+      item.id = item.id || "panel-" + g + "-" + i; item.setAttribute("role", "tabpanel"); item.setAttribute("aria-labelledby", id);
+      b.setAttribute("aria-controls", item.id);
+      b.addEventListener("click", function () { show(i, false); });
+      bar.appendChild(b); return b;
+    });
+    function show(i, focus) {
+      items[i].style.setProperty("--dx", (i < cur ? -28 : i > cur ? 28 : 0) + "px"); cur = i;
+      tabs.forEach(function (b, k) { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; items[k].hidden = k !== i; });
+      ink.style.width = tabs[i].offsetWidth + "px"; ink.style.transform = "translateX(" + tabs[i].offsetLeft + "px)";
+      if (focus) tabs[i].focus();
+      bar.scrollLeft = tabs[i].offsetLeft - 16;
+      fitAll();
+    }
+    bar.addEventListener("keydown", function (e) {
+      var i = tabs.indexOf(document.activeElement), n = tabs.length, k = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+      if (k === undefined || i < 0) return;
+      e.preventDefault(); show(k % n, true);
+    });
+    list.setAttribute("role", "none");                     // the items are tab panels now, not list items
+    list.parentNode.insertBefore(bar, list);
+    show(0, false);
+  });
+  /* headlines: wrap each word so it can rise out of its line (plain-text headings only) */
+  document.querySelectorAll(".sec h2").forEach(function (h) {
+    if (h.children.length) return;
+    h.innerHTML = h.textContent.trim().split(/\s+/).map(function (w, i) { return '<span class="w"><span style="--i:' + i + '">' + w + "</span></span>"; }).join(" ");
+  });
+  /* experience numbers count up the first time they are seen */
+  if (!reduce && "IntersectionObserver" in window) {
+    var cio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        cio.unobserve(e.target);
+        var el = e.target, html = el.innerHTML, end = parseInt(el.textContent.replace(/\D/g, ""), 10), t0 = performance.now();
+        (function tick(t) {
+          var k = Math.min(1, (t - t0) / 1400), v = Math.round(end * (1 - Math.pow(1 - k, 3)));
+          el.textContent = v.toLocaleString("en-US");
+          if (k < 1) requestAnimationFrame(tick); else el.innerHTML = html;
+        })(t0);
+      });
+    }, { threshold: .6 });
+    document.querySelectorAll(".readout .n").forEach(function (n) { cio.observe(n); });
+  }
+  /* status line: current section, scroll progress, shown once the hero is passed */
+  (function () {
+    var bar = document.querySelector(".tmux"), pct = document.getElementById("pct"), pbar = document.getElementById("pbar");
+    var hero = document.querySelector(".hero"), links = bar.querySelectorAll("[data-sec]"), ticking = false;
+    function update() {
+      ticking = false;
+      var y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight, p = max > 0 ? Math.min(1, y / max) : 0;
+      bar.classList.toggle("on", y > hero.offsetHeight * .6);
+      var n = Math.round(p * 8); pct.textContent = Math.round(p * 100) + "%";
+      pbar.textContent = Array(n + 1).join("\u2593") + Array(9 - n).join("\u2591");
+      var cur = null;
+      links.forEach(function (a) { var el = document.getElementById(a.getAttribute("data-sec")); if (el && el.getBoundingClientRect().top < window.innerHeight * .4) cur = a; });
+      links.forEach(function (a) { a.classList.toggle("cur", a === cur); if (a === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      if (cur && cur.scrollIntoView && bar.classList.contains("on")) cur.parentNode.scrollLeft = cur.offsetLeft - 40;
+    }
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  })();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
 })();
 </script>

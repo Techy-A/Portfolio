@@ -26,9 +26,11 @@ A single static page with no framework and no build step at runtime.
 |:--|:--|
 | `index.html` | The site. Open it in a browser, or serve the repo root with GitHub Pages. |
 | `src/index.template.html` | Source for `index.html`. |
+| `SPEC.md` | The revamp spec: which content is grouped behind tab buttons, the switcher's behaviour and its acceptance checks. |
 | `src/build.py` | Fills in the site address and writes `index.html`. |
 | `adam.jpg` | ASCII rendering of the hands from The Creation of Adam, shown below the introduction. Found on Pinterest; the original artist is unknown, so it is credited that way on the page. |
 | `src/og.py`, `src/og.html` | Source for `og.png`, the 1200 x 627 link preview. Screenshot `og.html` at that size to regenerate. |
+| `src/linkcard.py`, `src/linkcard.html` | Source for `media/collegebot-card.webp`, the CollegeBot demo's link preview on its project card (built from `media/collegebot-demo.webp`, a screenshot of the live app). |
 | `llms.txt` | Plain-text summary of the page for AI assistants. |
 | `AryanAwasthi.pdf` | Resume, linked from the page. |
 | `portrait-*.jpg/.webp` | Portrait for the About section, 480 and 960 px. |
