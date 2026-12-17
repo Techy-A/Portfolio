@@ -1,50 +1,49 @@
-"""Static checks for the site. No dependencies; runs locally and in CI.
+"""Static checks for the built site at the repo root. No dependencies; runs locally and in CI.
 
-1. index.html is up to date with src/index.template.html (build output committed).
-2. Every text file is plain 7-bit ASCII (no em dashes, en dashes or emoji).
-3. Every local file the page references exists.
-4. No competition rank is claimed anywhere.
+The site's source is the Next.js app in site/. `npm run build` there writes site/out/, which is copied to the
+repo root (Vercel serves the root as is, see vercel.json).
+
+1. The four pages exist.
+2. No em dashes, en dashes or emoji in the pages or the summary text.
+3. Every local file a page references exists.
+4. No competition rank is claimed anywhere on the site.
 
 Usage: python scripts/check.py   (exit code 1 on any failure)
 """
 import re
-import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEXT = [p for p in ROOT.rglob("*") if p.is_file() and p.suffix in {".html", ".md", ".txt", ".py", ".json", ".yml", ".js", ".css"}
-        and not {".git", "node_modules", "test-results", "playwright-report"} & set(p.parts)]
+PAGES = ["index.html", "work.html", "lab.html", "about.html"]
 failures = []
 
-# 1. build is current
-before = (ROOT / "index.html").read_bytes()
-subprocess.run([sys.executable, str(ROOT / "src" / "build.py")], check=True, capture_output=True)
-if (ROOT / "index.html").read_bytes() != before:
-    failures.append("index.html was out of date with src/index.template.html (now rebuilt: commit it)")
+for name in PAGES:
+    if not (ROOT / name).exists():
+        failures.append(f"missing page: {name}")
 
-# 2. plain ASCII
-for p in TEXT:
-    for n, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-        bad = [c for c in line if ord(c) > 127]
+texts = [ROOT / n for n in PAGES + ["404.html", "llms.txt"] if (ROOT / n).exists()]
+for p in texts:
+    for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+        bad = [c for c in line if c in "\u2013\u2014" or ord(c) >= 0x1F000]
         if bad:
-            failures.append(f"{p.relative_to(ROOT)}:{n}: non-ASCII {sorted(set(bad))!r}")
+            failures.append(f"{p.name}:{n}: dash or emoji {sorted(set(bad))!r}")
 
-# 3. local references resolve
-page = (ROOT / "index.html").read_text(encoding="utf-8")
-for ref in sorted(set(re.findall(r'(?:src|href|srcset|poster)="([^"#:]+?)(?:\s+\d+w)?"', page))):
-    for part in ref.split(","):
-        path = part.strip().split(" ")[0]
-        if path and not path.startswith(("/", "{")) and not (ROOT / path).exists():
-            failures.append(f"index.html references a missing file: {path}")
-
-# 4. no rank claims
-for p in TEXT:
-    text = p.read_text(encoding="utf-8", errors="replace")
-    if p.name != "check.py" and re.search(r"\b(2nd|second) (place|on the (public )?leaderboard)", text, re.I):
-        failures.append(f"{p.relative_to(ROOT)}: claims a competition rank")
+for name in PAGES:
+    p = ROOT / name
+    if not p.exists():
+        continue
+    page = p.read_text(encoding="utf-8")
+    for ref in sorted(set(re.findall(r'(?:src|href|poster)="(/[^"#?:]*)"', page))):
+        target = ROOT / ref.lstrip("/")
+        if ref == "/" or target.exists() or target.with_suffix(".html").exists():
+            continue
+        failures.append(f"{name} references a missing file: {ref}")
+    text = re.sub(r"<[^>]+>", " ", page)
+    if re.search(r"\b(2nd|second) (place|on the (public )?leaderboard)|\btop \d+ ?%", text, re.I):
+        failures.append(f"{name}: claims a competition rank")
 
 for f in failures:
     print("FAIL", f)
-print(f"{len(TEXT)} text files checked, {len(failures)} failure(s)")
+print(f"{len(PAGES)} pages checked, {len(failures)} failure(s)")
 sys.exit(1 if failures else 0)

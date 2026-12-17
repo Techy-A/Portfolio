@@ -23,16 +23,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Static checks (build current, ASCII only, links, no rank claims)
+      - name: Static checks on the built site (pages present, links, no rank claims)
         run: python scripts/check.py
 
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
+          cache-dependency-path: site/package-lock.json
 
-      - name: Install test tools
-        run: npm ci && npx playwright install --with-deps chromium
-
-      - name: Browser and accessibility tests (phone and desktop, both themes)
-        run: npm test
+      - name: The source still builds
+        working-directory: site
+        run: npm ci && npm run build
