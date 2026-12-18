@@ -73,7 +73,8 @@ export default function Footer() {
               <span className="dim">I&rsquo;d like to hear about it.</span>
             </h2>
             <p className="tx-sub">AI, data, experiments, unusual ideas or just a good conversation.<br />I&rsquo;m always interested in what comes next.</p>
-            <a className="tx-btn" href={LINKS.email}>Start a conversation <span aria-hidden="true">&#8599;</span></a>
+            <a className="tx-btn" href={LINKS.linkedin} {...ext}>Message me on LinkedIn <span aria-hidden="true">&#8599;</span></a>
+            <p className="tx-alt">or email <a href={LINKS.email}>{LINKS.emailText}</a></p>
           </div>
         </div>
 

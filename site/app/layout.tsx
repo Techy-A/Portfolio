@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import Nav from "@/components/Nav";
+import MailCopy from "@/components/MailCopy";
 import Footer from "@/components/Footer";
 
 // Type: Clash Display for names and headings, Bricolage Grotesque to read, Instrument Serif italic for the
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main id="main">{children}</main>
         <Footer />
+        <MailCopy />
       </body>
     </html>
   );
