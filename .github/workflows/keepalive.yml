@@ -1,0 +1,22 @@
+name: Keep CollegeBot awake
+
+# Streamlit Community Cloud sleeps an app after 12 hours without a visit, so a real browser visits every 6 hours.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.66.0 && python -m playwright install --with-deps chromium
+      - run: python scripts/keepalive.py
